@@ -1,0 +1,176 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutubxona boshqaruv tizimi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="header">
+    <div>
+        <h1>📚 KUTUBXONA</h1>
+        <p>Kitoblar va o‘quvchilarni boshqarish tizimi</p>
+    </div>
+    <span class="status">● Tizim faol</span>
+</header>
+
+<main class="container">
+    <section class="welcome">
+        <div>
+            <h2>Kutubxona boshqaruv paneli</h2>
+            <p>Kitoblar, o‘quvchilar va kitob berish jarayonlarini boshqaring.</p>
+        </div>
+        <div class="welcome-icon">📖</div>
+    </section>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="alert {{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
+    <section class="stats">
+        <div class="stat-card">
+            <span>📚</span>
+            <div><h3>{{ books|length }}</h3><p>Kitob turlari</p></div>
+        </div>
+        <div class="stat-card">
+            <span>👥</span>
+            <div><h3>{{ readers|length }}</h3><p>O‘quvchilar</p></div>
+        </div>
+        <div class="stat-card">
+            <span>📋</span>
+            <div><h3>{{ loans|selectattr('returned', 'equalto', false)|list|length }}</h3><p>Berilgan kitoblar</p></div>
+        </div>
+    </section>
+
+    <section class="panel">
+        <div class="section-heading">
+            <h2>📚 Kitoblar ro‘yxati</h2>
+            <form method="GET" action="/" class="search-form">
+                <input type="text" name="search" placeholder="Kitob yoki muallifni qidirish..." value="{{ search }}">
+                <button type="submit">Qidirish</button>
+            </form>
+        </div>
+
+        <form action="/book/add" method="POST" class="form-grid">
+            <input name="title" placeholder="Kitob nomi" required>
+            <input name="author" placeholder="Muallif" required>
+            <input name="category" placeholder="Kategoriya" required>
+            <input name="quantity" type="number" min="0" value="1" placeholder="Soni" required>
+            <button type="submit">+ Kitob qo‘shish</button>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Kitob nomi</th><th>Muallif</th><th>Kategoriya</th><th>Mavjud</th><th>Amal</th></tr></thead>
+                <tbody>
+                {% for book in books %}
+                    <tr>
+                        <td>{{ book.id }}</td>
+                        <td><strong>{{ book.title }}</strong></td>
+                        <td>{{ book.author }}</td>
+                        <td>{{ book.category }}</td>
+                        <td><span class="quantity">{{ book.quantity }}</span></td>
+                        <td>
+                            <form action="/book/delete/{{ book.id }}" method="POST" onsubmit="return confirm('Kitobni o‘chirmoqchimisiz?')">
+                                <button class="delete-btn" type="submit">O‘chirish</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="empty">Hozircha kitoblar mavjud emas.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="two-columns">
+        <div class="panel">
+            <h2>👥 O‘quvchilar</h2>
+            <form action="/reader/add" method="POST" class="vertical-form">
+                <input name="full_name" placeholder="F.I.Sh." required>
+                <input name="phone" placeholder="Telefon raqami" required>
+                <button type="submit">+ O‘quvchi qo‘shish</button>
+            </form>
+            {% for reader in readers %}
+                <div class="person">
+                    <div><strong>{{ reader.full_name }}</strong><small>{{ reader.phone }}</small></div>
+                    <form action="/reader/delete/{{ reader.id }}" method="POST" onsubmit="return confirm('O‘quvchini o‘chirmoqchimisiz?')">
+                        <button class="delete-btn" type="submit">✕</button>
+                    </form>
+                </div>
+            {% else %}
+                <p class="empty">O‘quvchilar hali qo‘shilmagan.</p>
+            {% endfor %}
+        </div>
+
+        <div class="panel">
+            <h2>📤 Kitob berish</h2>
+            <form action="/loan/add" method="POST" class="vertical-form">
+                <label>Kitobni tanlang</label>
+                <select name="book_id" required>
+                    <option value="">Kitobni tanlang</option>
+                    {% for book in books %}
+                        {% if book.quantity > 0 %}
+                            <option value="{{ book.id }}">{{ book.title }} ({{ book.quantity }} ta)</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+                <label>O‘quvchini tanlang</label>
+                <select name="reader_id" required>
+                    <option value="">O‘quvchini tanlang</option>
+                    {% for reader in readers %}
+                        <option value="{{ reader.id }}">{{ reader.full_name }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit">Kitobni berish</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>📋 Kitob berish tarixi</h2>
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>ID</th><th>Kitob</th><th>O‘quvchi</th><th>Berilgan sana</th><th>Holati</th><th>Amal</th></tr></thead>
+                <tbody>
+                {% for loan in loans %}
+                    <tr>
+                        <td>{{ loan.id }}</td>
+                        <td>{{ loan.book.title }}</td>
+                        <td>{{ loan.reader.full_name }}</td>
+                        <td>{{ loan.loan_date.strftime('%d.%m.%Y') }}</td>
+                        <td>
+                            {% if loan.returned %}
+                                <span class="returned">Qaytarilgan</span>
+                            {% else %}
+                                <span class="active">Berilgan</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if not loan.returned %}
+                                <form action="/loan/return/{{ loan.id }}" method="POST">
+                                    <button class="return-btn" type="submit">Qaytarish</button>
+                                </form>
+                            {% else %}
+                                {{ loan.return_date.strftime('%d.%m.%Y') if loan.return_date else '—' }}
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="empty">Hozircha kitob berilmagan.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer>© 2026 Kutubxona boshqaruv tizimi | Python Flask va SQLite</footer>
+</body>
+</html>
+

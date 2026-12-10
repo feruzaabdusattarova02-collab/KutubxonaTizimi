@@ -1,0 +1,48 @@
+
+name: Kutubxona tizimi CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Repository kodini olish
+        uses: actions/checkout@v4
+
+      - name: Python o'rnatish
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Kutubxonalarni o'rnatish
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Testlarni bajarish
+        run: |
+          python -m pytest -v
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: test
+
+    steps:
+      - name: Repository kodini olish
+        uses: actions/checkout@v4
+
+      - name: Docker Buildx sozlash
+        uses: docker/setup-buildx-action@v3
+
+      - name: Docker image yaratish
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: false
+          tags: kutubxona-tizimi:latest
