@@ -1,6 +1,7 @@
 from flask import Flask, render_template, request, redirect, url_for, flash
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+import requests
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "kutubxona-maxfiy-kalit-2026"
@@ -166,6 +167,35 @@ def add_loan():
 
     return redirect(url_for("index"))
 
+# MIKROSERVIS ORQALI KITOB QAYTARISH ESLATMASI
+@app.route("/loan/reminder/<int:loan_id>", methods=["POST"])
+def send_reminder(loan_id):
+    loan = db.get_or_404(Loan, loan_id)
+
+    if loan.returned:
+        flash("Bu kitob allaqachon qaytarilgan!", "error")
+        return redirect(url_for("index"))
+
+    data = {
+        "reader": loan.reader.full_name,
+        "book": loan.book.title,
+        "return_date": "2026-12-15"
+    }
+
+    try:
+        response = requests.post(
+            "http://127.0.0.1:5001/reminder",
+            json=data,
+            timeout=5
+        )
+        response.raise_for_status()
+        result = response.json()
+        flash("Mikroservis: " + result["message"], "success")
+
+    except requests.RequestException:
+        flash("Mikroservis bilan bog'lanib bo'lmadi!", "error")
+
+    return redirect(url_for("index"))
 
 # KITOBNI QAYTARISH
 @app.route("/loan/return/<int:loan_id>", methods=["POST"])

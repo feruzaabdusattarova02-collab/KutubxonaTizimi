@@ -152,14 +152,22 @@
                             {% endif %}
                         </td>
                         <td>
-                            {% if not loan.returned %}
-                                <form action="/loan/return/{{ loan.id }}" method="POST">
-                                    <button class="return-btn" type="submit">Qaytarish</button>
-                                </form>
-                            {% else %}
-                                {{ loan.return_date.strftime('%d.%m.%Y') if loan.return_date else '—' }}
-                            {% endif %}
-                        </td>
+    {% if not loan.returned %}
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <form action="/loan/return/{{ loan.id }}" method="POST">
+                <button class="return-btn" type="submit">Qaytarish</button>
+            </form>
+
+            <form action="/loan/reminder/{{ loan.id }}" method="POST">
+                <button type="submit" style="background:#2563eb; color:white; border:none; padding:9px 12px; border-radius:6px; cursor:pointer;">
+                    🔔 Eslatma yuborish
+                </button>
+            </form>
+        </div>
+    {% else %}
+        {{ loan.return_date.strftime('%d.%m.%Y') if loan.return_date else '—' }}
+    {% endif %}
+</td>
                     </tr>
                 {% else %}
                     <tr><td colspan="6" class="empty">Hozircha kitob berilmagan.</td></tr>

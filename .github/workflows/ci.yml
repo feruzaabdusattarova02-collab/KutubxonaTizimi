@@ -3,9 +3,9 @@ name: Kutubxona tizimi CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: ["main"]
   pull_request:
-    branches: [ "main" ]
+    branches: ["main"]
 
 jobs:
   test:
@@ -40,9 +40,16 @@ jobs:
       - name: Docker Buildx sozlash
         uses: docker/setup-buildx-action@v3
 
-      - name: Docker image yaratish
+      - name: Asosiy tizim Docker image yaratish
         uses: docker/build-push-action@v6
         with:
           context: .
           push: false
           tags: kutubxona-tizimi:latest
+
+      - name: Mikroservis Docker image yaratish
+        uses: docker/build-push-action@v6
+        with:
+          context: ./reminder_service
+          push: false
+          tags: kutubxona-eslatma-mikroservisi:latest
