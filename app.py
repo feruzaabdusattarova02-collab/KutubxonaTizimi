@@ -183,12 +183,12 @@ def send_reminder(loan_id):
         "return_date": "2026-12-15"
     }
 
-    try:
-        response = requests.post(
-            "http://127.0.0.1:5001/reminder",
-            json=data,
-            timeout=5
-        )
+  try:
+    response = requests.post(
+        "https://kutubxona-eslatma.onrender.com/reminder",
+        json=data,
+        timeout=90
+    )
         response.raise_for_status()
         result = response.json()
         flash("Mikroservis: " + result["message"], "success")
