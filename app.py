@@ -183,18 +183,18 @@ def send_reminder(loan_id):
         "return_date": "2026-12-15"
     }
 
-  try:
-    response = requests.post(
-        "https://kutubxona-eslatma.onrender.com/reminder",
-        json=data,
-        timeout=90
-    )
+    try:
+        response = requests.post(
+            "https://kutubxona-eslatma.onrender.com/reminder",
+            json=data,
+            timeout=90
+        )
         response.raise_for_status()
         result = response.json()
         flash("Mikroservis: " + result["message"], "success")
 
-    except requests.RequestException:
-        flash("Mikroservis bilan bog'lanib bo'lmadi!", "error")
+    except requests.RequestException as e:
+        flash("Mikroservis bilan bog'lanib bo'lmadi: " + str(e), "error")
 
     return redirect(url_for("index"))
 
