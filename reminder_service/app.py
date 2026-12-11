@@ -42,6 +42,3 @@ def create_reminder():
         "return_date": return_date
     }), 200
 
-
-if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5001, debug=True)
